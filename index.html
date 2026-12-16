@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>𝘼𝙐𝙍𝙄𝙓 𝙇𝙀𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝙃𝘼𝘾𝙆</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#050103;color:#fff1f2;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden}
+.hidden{display:none!important}
+
+/* ═══ WIN / JACKPOT / LOSS DRAMA POPUP ═══ */
+.result-overlay{position:fixed;inset:0;z-index:700;background:rgba(4,1,3,.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-card{width:100%;max-width:360px;border-radius:26px;padding:24px 20px;text-align:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.22);animation:popIn .4s cubic-bezier(.18,.89,.32,1.28)}
+.result-card.win{background:linear-gradient(160deg,rgba(14,54,33,.98),rgba(6,20,12,.99));border-color:#4ade80;box-shadow:0 0 65px rgba(34,197,94,.7)}
+.result-card.jack{background:linear-gradient(160deg,rgba(68,42,6,.98),rgba(16,10,2,.99));border-color:#fbbf24;box-shadow:0 0 75px rgba(251,191,36,.8)}
+.result-card.loss{background:linear-gradient(160deg,rgba(70,10,20,.98),rgba(14,3,6,.99));border-color:#ff4d6d;box-shadow:0 0 65px rgba(239,68,68,.75)}
+.res-badge{display:inline-block;font-size:10px;font-weight:900;letter-spacing:1.8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.13);color:#fff;text-transform:uppercase;margin-bottom:8px}
+.res-icon{font-size:48px;line-height:1.1;margin-bottom:6px}
+.res-title{font-size:26px;font-weight:900;letter-spacing:1px}
+.result-card.win .res-title{color:#4ade80;text-shadow:0 0 22px rgba(74,222,128,.6)}
+.result-card.jack .res-title{color:#fbbf24;text-shadow:0 0 24px rgba(251,191,36,.75)}
+.result-card.loss .res-title{color:#ff6b7d;text-shadow:0 0 22px rgba(255,77,109,.65)}
+.res-sub{margin-top:8px;font-size:12.5px;font-weight:700;color:#f1f5f9;line-height:1.5}
+.res-meta{margin-top:12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.15);font-family:'Courier New',monospace;font-size:11.5px;color:#fde68a}
+.res-close-btn{margin-top:16px;width:100%;padding:12px;border-radius:14px;border:none;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;text-transform:uppercase}
+.confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:690;overflow:hidden}
+.conf-piece{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+
+/* ═══ PREMIUM CRIMSON + GOLD VIBE ═══ */
+.hd-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hd-backdrop img{width:100%;height:100%;object-fit:cover;object-position:center top;opacity:.3;filter:contrast(1.18) saturate(1.3)}
+.hd-backdrop::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 12%,rgba(244,63,94,.32),rgba(5,1,3,.95) 75%)}
+
+.phone{width:100%;max-width:448px;height:100vh;height:100dvh;margin:0 auto;position:relative;z-index:2;display:flex;flex-direction:column;background:rgba(10,3,6,.84);backdrop-filter:blur(10px);overflow:hidden;border-left:1.5px solid rgba(244,63,94,.38);border-right:1.5px solid rgba(244,63,94,.38);box-shadow:0 0 60px rgba(0,0,0,.9)}
+
+.navbar{flex-shrink:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:10px;background:linear-gradient(90deg,rgba(24,4,10,.98),rgba(46,7,17,.98));border-bottom:1.5px solid rgba(244,63,94,.55);box-shadow:0 6px 24px rgba(244,63,94,.2)}
+.nav-avatar{width:44px;height:44px;border-radius:13px;overflow:hidden;border:2px solid #fbbf24;box-shadow:0 0 22px rgba(244,63,94,.85);flex-shrink:0}
+.nav-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.nav-logo{flex:1;text-align:center;min-width:0}
+.nav-title{font-size:14px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#ff6b8b,#fbbf24,#ff6b8b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(244,63,94,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-sub{font-size:8.5px;font-weight:800;letter-spacing:2px;color:#fda4af;text-transform:uppercase;margin-top:1px}
+.nav-voice{width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(244,63,94,.6);background:rgba(24,5,10,.92);color:#fda4af;font-size:16px;cursor:pointer;flex-shrink:0}
+.nav-voice.on{background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;box-shadow:0 0 16px rgba(244,63,94,.7)}
+
+.ticker{flex-shrink:0;overflow:hidden;background:linear-gradient(90deg,rgba(244,63,94,.35),rgba(12,3,6,.97) 50%,rgba(251,191,36,.25));color:#ffe4e6;font-weight:800;font-size:10.5px;padding:6px 0;white-space:nowrap;border-bottom:1px solid rgba(244,63,94,.35)}
+.ticker-track{display:inline-block;padding-left:100%;animation:tickerMove 20s linear infinite}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{height:100%;overflow-y:auto;padding:12px 12px 108px;display:flex;flex-direction:column;gap:12px}
+.screen>*{flex-shrink:0}
+.section-title{font-size:12px;font-weight:900;letter-spacing:1.4px;color:#fb7185;text-shadow:0 0 14px rgba(244,63,94,.55);display:flex;align-items:center;gap:6px;text-transform:uppercase}
+
+.mode-switch-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(18,4,9,.94);padding:5px;border-radius:15px;border:1.5px solid rgba(244,63,94,.45);box-shadow:inset 0 0 16px rgba(244,63,94,.12)}
+.mode-btn{padding:8.5px 6px;border-radius:11px;border:none;font-size:11px;font-weight:900;letter-spacing:.8px;cursor:pointer;background:transparent;color:#fda4af;transition:all .25s;text-transform:uppercase}
+.mode-btn.active{background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;box-shadow:0 0 20px rgba(244,63,94,.75)}
+
+.hud-strip{display:grid;grid-template-columns:1fr 94px;gap:10px;align-items:stretch}
+.period-box{background:linear-gradient(158deg,rgba(32,6,14,.96),rgba(10,3,5,.99));border:1.5px solid rgba(244,63,94,.45);border-radius:18px;padding:11px 12px;display:flex;flex-direction:column;justify-content:center;animation:glowRed 2.5s ease-in-out infinite}
+@keyframes glowRed{0%,100%{box-shadow:0 0 14px rgba(244,63,94,.2)}50%{box-shadow:0 0 28px rgba(244,63,94,.48)}}
+.period-label{font-size:9.5px;font-weight:800;letter-spacing:1.5px;color:#fda4af;text-transform:uppercase}
+.period-num-row{display:flex;align-items:center;gap:6px;margin-top:5px}
+.period-num{font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Courier New',monospace;text-shadow:0 0 12px rgba(244,63,94,.7)}
+.copy-btn{width:32px;height:32px;border:1.5px solid rgba(251,191,36,.5);border-radius:9px;background:rgba(22,5,10,.95);color:#fde68a;cursor:pointer;flex-shrink:0}
+.api-status-wrap{margin-top:6px;display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.api-status.ok{color:#4ade80;animation:livePulse 1.4s ease-in-out infinite}
+.api-status.demo{color:#fbbf24}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.timer-ring-box{background:linear-gradient(158deg,rgba(32,6,14,.96),rgba(10,3,5,.99));border:1.5px solid rgba(244,63,94,.45);border-radius:18px;display:flex;align-items:center;justify-content:center;padding:8px}
+.timer-ring{width:74px;height:74px;border-radius:50%;padding:4px;background:conic-gradient(#f43f5e 0deg,#fbbf24 130deg,#881337 250deg,#f43f5e 360deg);box-shadow:0 0 22px rgba(244,63,94,.55)}
+.timer-inner{width:100%;height:100%;border-radius:50%;background:#090205;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid rgba(251,191,36,.4)}
+.timer-val{font-size:24px;font-weight:900;color:#fff;font-family:'Courier New',monospace;line-height:1}
+.timer-unit{font-size:8px;font-weight:800;color:#fda4af;letter-spacing:1.8px;margin-top:2px}
+
+.pred-card{background:linear-gradient(160deg,rgba(30,5,13,.97),rgba(8,2,4,.99));border:1.5px solid rgba(244,63,94,.5);border-radius:24px;padding:14px;box-shadow:0 22px 48px rgba(0,0,0,.8),0 0 28px rgba(244,63,94,.18);position:relative;overflow:hidden}
+.pred-card::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);animation:shimmerSweep 4.5s infinite;pointer-events:none}
+@keyframes shimmerSweep{0%{left:-70%}60%,100%{left:130%}}
+
+.pred-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px}
+.hdr-chip{font-size:9.5px;font-weight:900;letter-spacing:1.1px;color:#fff;background:linear-gradient(92deg,#f43f5e,#9f1239);padding:5px 10px;border-radius:10px;text-transform:uppercase;border:1px solid rgba(254,205,211,.35);box-shadow:0 0 14px rgba(244,63,94,.45)}
+.hdr-live{font-size:9px;font-weight:900;color:#fde68a;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.5);padding:5px 9px;border-radius:10px}
+
+.pred-hero{position:relative;text-align:center;padding:30px 12px 24px;border-radius:20px;overflow:hidden;border:1.5px solid rgba(244,63,94,.62);min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(244,63,94,.42)}
+.pred-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+.pred-hero-scrim{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(12,2,5,.35),rgba(7,2,4,.86));z-index:1}
+.pred-hero-top{position:relative;z-index:2;font-size:9.5px;font-weight:900;letter-spacing:2.2px;color:#fde68a;margin-bottom:4px;text-transform:uppercase;text-shadow:0 2px 8px #000}
+.pred-result{position:relative;z-index:2;font-size:clamp(48px,14vw,66px);font-weight:900;letter-spacing:2px;animation:popIn .48s ease}
+@keyframes popIn{0%{transform:scale(.55);opacity:0}75%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+.pred-result.r-big{color:#ff2e4c;text-shadow:0 4px 22px #000,0 0 34px rgba(255,46,76,1)}
+.pred-result.r-small{color:#fbbf24;text-shadow:0 4px 22px #000,0 0 32px rgba(251,191,36,.95)}
+.two-level{position:relative;z-index:2;display:inline-block;margin:10px auto 0;font-size:10px;font-weight:900;padding:7px 14px;border-radius:18px;background:linear-gradient(135deg,#e11d48,#881337);color:#fff;border:1px solid #fda4af;box-shadow:0 0 20px rgba(244,63,94,.75)}
+
+.pred-balls{display:flex;gap:10px;margin-top:12px}
+.ball-card{flex:1;text-align:center;padding:12px 8px 10px;border-radius:18px;background:linear-gradient(160deg,rgba(28,5,12,.94),rgba(10,2,5,.98));border:2px solid rgba(244,63,94,.52);box-shadow:0 0 18px rgba(244,63,94,.2)}
+.ball-card.opp{border-color:rgba(251,191,36,.68);box-shadow:0 0 18px rgba(251,191,36,.18)}
+.ball-line{display:flex;align-items:center;justify-content:center;min-height:54px}
+.ball-cap{margin-top:6px;font-size:8px;font-weight:900;letter-spacing:1.3px;color:#ffe4e6;text-transform:uppercase}
+.nb{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;color:#fff;font-size:26px;font-weight:900;animation:ballFloat 2.4s ease-in-out infinite}
+@keyframes ballFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.nbg-fav{background:radial-gradient(circle at 32% 28%,#ff6b8b,#9f1239 72%);box-shadow:0 0 26px rgba(244,63,94,.85)}
+.nbg-opp{background:radial-gradient(circle at 32% 28%,#fde047,#b45309 72%);color:#090304;box-shadow:0 0 24px rgba(251,191,36,.78)}
+
+.color-pred-card{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(18,4,9,.94);border:1.5px solid rgba(244,63,94,.45);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cpc-left{display:flex;align-items:center;gap:8px}
+.cpc-lbl{font-size:8.5px;font-weight:900;color:#fda4af;text-transform:uppercase}
+.cpc-val{font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:9px;border:1px solid rgba(74,222,128,.6);background:rgba(22,163,74,.2);color:#4ade80;box-shadow:0 0 12px rgba(74,222,128,.25)}
+.cpc-val.red{border-color:rgba(244,63,94,.7);background:rgba(225,29,72,.24);color:#ff6b8b;box-shadow:0 0 12px rgba(244,63,94,.3)}
+.cpc-vio{font-size:9px;font-weight:900;padding:4px 8px;border-radius:8px;background:rgba(139,92,246,.18);border:1px solid rgba(167,139,250,.5);color:#ddd6fe;font-family:monospace}
+
+.conf-wrap{margin-top:12px}
+.conf-top{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#fda4af;text-transform:uppercase}
+.conf-top b{color:#fbbf24;font-size:12.5px}
+.conf-track{height:13px;border-radius:8px;margin-top:5px;background:rgba(255,255,255,.08);border:1px solid rgba(244,63,94,.45);overflow:hidden}
+.conf-fill{height:100%;width:0%;border-radius:8px;background:linear-gradient(90deg,#9f1239,#f43f5e,#fbbf24);box-shadow:0 0 16px rgba(251,191,36,.6);transition:width .55s}
+.ai-info{margin-top:10px;text-align:center;font-size:11px;color:#fde68a;font-weight:700;line-height:1.45;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);padding:8px 10px;border-radius:12px}
+
+.copy-pred{width:100%;margin-top:12px;padding:14px 8px;border-radius:15px;font-size:12.5px;font-weight:900;letter-spacing:1.4px;color:#fff;cursor:pointer;text-transform:uppercase;transition:all .2s}
+.copy-pred.style-crimson{background:linear-gradient(135deg,#f43f5e,#be123c 60%,#881337);box-shadow:0 0 24px rgba(244,63,94,.7);border:1px solid rgba(254,205,211,.4)}
+.copy-pred:active{transform:scale(.96)}
+
+.copied-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(8,2,5,.94);border:1.5px dashed #fbbf24;font-size:10.5px;color:#fde68a;font-family:'Courier New',monospace;white-space:pre-wrap;line-height:1.45;box-shadow:0 0 18px rgba(251,191,36,.2)}
+
+.scanner{background:linear-gradient(158deg,rgba(28,5,12,.96),rgba(8,2,4,.99));border:1.5px solid rgba(244,63,94,.38);border-radius:20px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.65)}
+.scanner-head{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:1px;color:#fb7185;margin-bottom:9px;text-transform:uppercase}
+.badge{margin-left:auto;font-size:9px;font-weight:800;padding:3px 9px;border-radius:10px;background:rgba(244,63,94,.2);color:#fecdd3;border:1px solid rgba(244,63,94,.45)}
+.balls-row{display:flex;gap:5px;flex-wrap:wrap}
+.d-ball{width:25px;height:25px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#fff}
+.d-b{background:linear-gradient(135deg,#f43f5e,#9f1239);box-shadow:0 0 10px rgba(244,63,94,.6)}
+.d-s{background:linear-gradient(135deg,#fbbf24,#b45309);color:#090304;box-shadow:0 0 10px rgba(251,191,36,.55)}
+
+/* Full Game Viewer */
+#gameScreen{padding:8px 8px 78px;gap:8px;overflow:hidden}
+.game-url-bar{display:flex;gap:6px;align-items:center;background:rgba(20,4,9,.96);padding:6px;border-radius:14px;border:1.5px solid rgba(244,63,94,.5);flex-shrink:0}
+.game-url-input{flex:1;min-width:0;background:rgba(8,2,4,.95);border:1px solid rgba(244,63,94,.35);border-radius:10px;padding:9px 11px;color:#fff;font-size:12.5px;font-weight:600;outline:none}
+.game-go-btn{padding:9px 15px;border-radius:10px;border:none;background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0}
+.game-ext-btn{padding:9px 11px;border-radius:10px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.15);color:#fbbf24;font-size:12px;font-weight:900;cursor:pointer;flex-shrink:0}
+.game-frame-wrap{flex:1;width:100%;height:100%;border-radius:16px;overflow:hidden;border:1.5px solid rgba(244,63,94,.55);background:#050102;position:relative;display:flex;flex-direction:column}
+.game-iframe{width:100%;height:100%;border:none;background:#fff;flex:1}
+.game-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle at center,rgba(38,7,15,.96),rgba(8,2,4,.99));color:#fda4af;gap:8px;pointer-events:none}
+.lock-logo{width:70px;height:70px;border-radius:18px;object-fit:cover;border:2px solid #fbbf24;box-shadow:0 0 24px rgba(244,63,94,.8);margin:0 auto 10px;display:block}
+
+/* History with 30S / 1M */
+.history-section{background:linear-gradient(158deg,rgba(28,5,12,.96),rgba(8,2,4,.99));border:1.5px solid rgba(244,63,94,.38);border-radius:20px;padding:12px}
+.hist-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;background:rgba(10,2,4,.92);padding:4px;border-radius:12px;border:1px solid rgba(244,63,94,.38)}
+.hist-tab{padding:8px;border-radius:9px;border:none;font-size:11px;font-weight:900;cursor:pointer;background:transparent;color:#fda4af;text-transform:uppercase}
+.hist-tab.active{background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;box-shadow:0 0 14px rgba(244,63,94,.55)}
+.hist-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.h-stat{text-align:center;border-radius:14px;padding:8px 4px;border:1.5px solid rgba(244,63,94,.26);background:rgba(20,5,9,.85)}
+.h-stat.win{background:rgba(22,163,74,.16);border-color:rgba(74,222,128,.5)}
+.h-stat.loss{background:rgba(225,29,72,.22);border-color:rgba(244,63,94,.6)}
+.h-stat.jack{background:rgba(251,191,36,.2);border-color:rgba(251,191,36,.6)}
+.h-stat b{display:block;font-size:15px;color:#fff;font-weight:900}
+.h-stat span{font-size:8.5px;font-weight:700;color:#fda4af;text-transform:uppercase}
+.orders-list{display:flex;flex-direction:column;gap:8px}
+.order-row{background:#050102;border:1px solid rgba(244,63,94,.26);border-radius:16px;padding:10px 12px}
+.order-row.w{border-color:rgba(74,222,128,.6)}
+.order-row.l{border-color:rgba(244,63,94,.65)}
+.order-row.j{border-color:rgba(251,191,36,.8)}
+.ord-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ord-period{font-size:10.5px;font-weight:800;color:#fff;font-family:'Courier New',monospace}
+.ost{font-size:8.5px;font-weight:900;padding:4px 10px;border-radius:9px}
+.ost-win{background:rgba(22,163,74,.18);color:#4ade80}
+.ost-loss{background:rgba(225,29,72,.24);color:#ff6b8b}
+.ost-jack{background:rgba(251,191,36,.22);color:#fbbf24}
+.ost-pend{background:rgba(253,164,175,.14);color:#fda4af}
+.ord-mid{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center}
+.htd-big{color:#ff4d6d;font-weight:900;font-size:12px}
+.htd-small{color:#fbbf24;font-weight:900;font-size:12px}
+.htd-tag{font-size:8.5px;font-weight:800;color:#fecdd3;background:rgba(244,63,94,.18);border-radius:7px;padding:2px 6px}
+.ord-bot{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;font-weight:700;color:#fda4af}
+.empty-state{padding:18px 12px;color:#fda4af;font-weight:600;font-size:11.5px;text-align:center}
+
+.winrate-card,.stat-card,.profile-header,.profile-stat,.about-card{background:linear-gradient(158deg,rgba(28,5,12,.96),rgba(8,2,4,.99));border:1.5px solid rgba(244,63,94,.36);border-radius:16px;padding:14px}
+.winrate-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#fff}
+.winrate-top b{font-size:20px;color:#fbbf24}
+.winrate-track{height:14px;background:rgba(255,255,255,.07);border-radius:10px;margin-top:10px;overflow:hidden}
+.winrate-fill{height:100%;width:0%;background:linear-gradient(90deg,#be123c,#fbbf24);transition:width .7s}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat-card{text-align:center}
+.stat-card b{display:block;font-size:22px;font-weight:900;color:#fff;margin-top:4px}
+.stat-card span{font-size:9px;font-weight:700;color:#fda4af}
+.profile-header{display:flex;align-items:center;gap:14px}
+.profile-avatar{width:68px;height:68px;border-radius:50%;overflow:hidden;border:2.5px solid #fbbf24;box-shadow:0 0 22px rgba(244,63,94,.75);flex-shrink:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:16px;font-weight:900;color:#ff4d6d}
+.profile-tag{font-size:11px;color:#ffe4e6;margin-top:3px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.profile-stat{text-align:center;padding:10px 6px}
+.profile-stat b{display:block;font-size:17px;color:#fff}
+.profile-stat span{font-size:9px;color:#fda4af}
+.about-card{font-size:12px;color:#ffe4e6;line-height:1.6}
+
+.size-row{display:flex;gap:10px;margin-top:12px}
+.size-btn{flex:1;padding:13px 8px;border-radius:14px;cursor:pointer;font-size:12.5px;font-weight:900;background:rgba(24,5,11,.9);border:2px solid rgba(244,63,94,.38);color:#fecdd3}
+.size-btn.active{background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;box-shadow:0 0 18px rgba(244,63,94,.6)}
+.predict-btn{width:100%;margin-top:12px;padding:13px;border-radius:14px;cursor:pointer;font-size:13px;font-weight:900;color:#fff;border:none;background:linear-gradient(135deg,#f43f5e,#9f1239);box-shadow:0 0 20px rgba(244,63,94,.55)}
+
+.bottom-nav{position:absolute;left:8px;right:8px;bottom:8px;z-index:30;display:flex;align-items:flex-end;justify-content:space-between;gap:2px;background:rgba(16,3,8,.98);border:1.5px solid rgba(244,63,94,.52);border-radius:24px;padding:6px 6px 8px;box-shadow:0 12px 35px rgba(0,0,0,.85)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;cursor:pointer;color:#fda4af;border-radius:14px}
+.nav-item .ic{font-size:16px}
+.nav-item span{font-size:7px;font-weight:800;text-transform:uppercase}
+.nav-item.active{color:#fff;background:rgba(244,63,94,.28);box-shadow:inset 0 0 10px rgba(244,63,94,.4)}
+.nav-predict{width:50px;height:50px;border-radius:50%;margin-top:-20px;cursor:pointer;background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;border:2px solid #fde68a;box-shadow:0 0 22px rgba(244,63,94,.8)}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:rgba(18,4,8,.98);border:1.5px solid #fbbf24;color:#fff;padding:10px 18px;border-radius:18px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:all .3s;z-index:600;max-width:90%;text-align:center;box-shadow:0 0 24px rgba(244,63,94,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="confetti-layer hidden" id="confettiLayer"></div>
+
+<div class="result-overlay hidden" id="resultOverlay">
+  <div class="result-card win" id="resultCard">
+    <div class="res-badge" id="resBadge">LIVE SETTLEMENT</div>
+    <div class="res-icon" id="resIcon">🎉</div>
+    <div class="res-title" id="resTitle">SIGNAL WON!</div>
+    <div class="res-sub" id="resSub">Prediction matched the live draw result.</div>
+    <div class="res-meta" id="resMeta">Period: — · Draw: —</div>
+    <button type="button" class="res-close-btn" id="resCloseBtn">CONTINUE ▶</button>
+  </div>
+</div>
+
+<div class="hd-backdrop">
+  <img src="https://i.ibb.co/pjtYNv47/16138.jpg" alt="" />
+</div>
+
+<div class="phone" id="appShell">
+  <header class="navbar">
+    <div class="nav-avatar">
+      <img src="https://i.ibb.co/pjtYNv47/16138.jpg" alt="" />
+    </div>
+    <div class="nav-logo">
+      <div class="nav-title" id="brandTitleEl">𝘼𝙐𝙍𝙄𝙓 𝙇𝙀𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝙃𝘼𝘾𝙆</div>
+      <div class="nav-sub" id="brandSubEl">VIP QUANT ENGINE · 30S &amp; 1M</div>
+    </div>
+    <button class="nav-voice on" id="navVoiceBtn" title="Toggle Voice Alert">🔊</button>
+  </header>
+
+  <div class="ticker"><div class="ticker-track" id="tickerTextEl">
+    𝘼𝙐𝙍𝙄𝙓 𝙇𝙀𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝙃𝘼𝘾𝙆 · VIP VERIFIED ENGINE · WINGO 30 SEC &amp; 1 MIN LIVE SIGNALS 🔥
+  </div></div>
+
+  <div class="screens">
+    <div class="screen" id="homeScreen">
+      <div class="mode-switch-bar">
+        <button type="button" class="mode-btn active" id="mode30Btn">⚡ WINGO 30 SEC</button>
+        <button type="button" class="mode-btn" id="mode60Btn">⏱️ WINGO 1 MIN</button>
+      </div>
+
+      <div class="hud-strip">
+        <div class="period-box">
+          <div class="period-label" id="periodModeLabel">📅 LIVE PERIOD · 30 SEC</div>
+          <div class="period-num-row">
+            <span class="period-num" id="periodNumber">—</span>
+            <button class="copy-btn" id="copyPeriodBtn">📋</button>
+          </div>
+          <div class="api-status-wrap">
+            <span class="api-status ok" id="apiStatus">● PATTERN ENGINE LIVE</span>
+          </div>
+        </div>
+        <div class="timer-ring-box">
+          <div class="timer-ring"><div class="timer-inner">
+            <div class="timer-val" id="timerVal">00</div>
+            <div class="timer-unit">SEC</div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="pred-card">
+        <div class="pred-hdr">
+          <span class="hdr-chip">🔥 QUANT PATTERN AI</span>
+          <span class="hdr-live" id="signalModeChip">30S ACTIVE</span>
+        </div>
+
+        <div class="pred-hero">
+          <img class="pred-hero-img" src="https://i.ibb.co/pjtYNv47/16138.jpg" alt="" />
+          <div class="pred-hero-scrim"></div>
+          <div class="pred-hero-top" id="heroBrandTag">𝘼𝙐𝙍𝙄𝙓 𝙇𝙀𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝙃𝘼𝘾𝙆</div>
+          <div class="pred-result r-big" id="predResult">—</div>
+          <div class="two-level ok" id="twoLevelBadge">⚡ MULTI-PATTERN LOCKED</div>
+        </div>
+
+        <div class="pred-balls">
+          <div class="ball-card">
+            <div class="ball-line"><span class="nb nbg-fav" id="num1Ball">—</span></div>
+            <div class="ball-cap">⭐ HOT NUMBER 1</div>
+          </div>
+          <div class="ball-card opp">
+            <div class="ball-line"><span class="nb nbg-opp" id="num2Ball">—</span></div>
+            <div class="ball-cap">🎯 HOT NUMBER 2</div>
+          </div>
+        </div>
+
+        <div class="color-pred-card">
+          <div class="cpc-left">
+            <span class="cpc-lbl">🎨 COLOR</span>
+            <span class="cpc-val" id="colorPredVal">GREEN</span>
+          </div>
+          <span class="cpc-vio" id="violetProbVal">🟣 VIOLET: 20%</span>
+        </div>
+
+        <div class="conf-wrap">
+          <div class="conf-top"><span>PATTERN ACCURACY</span><b id="confidencePct">91%</b></div>
+          <div class="conf-track"><div class="conf-fill" id="confidenceFill" style="width:91%"></div></div>
+        </div>
+
+        <div class="ai-info" id="aiInfoText">Detecting live draw pattern...</div>
+
+        <button class="copy-pred style-crimson" id="copyPredBtn">📋 COPY ULTRA SIGNAL</button>
+        <div class="copied-box hidden" id="copiedPreviewBox"></div>
+      </div>
+
+      <div class="scanner">
+        <div class="scanner-head">
+          <span>🧬 LIVE PATTERN STREAM (B / S)</span>
+          <span class="badge" id="streakBadge">SCANNING</span>
+        </div>
+        <div class="balls-row" id="ballsRow"></div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="gameScreen">
+      <div class="game-url-bar">
+        <input type="url" class="game-url-input" id="gameUrlInput" placeholder="Enter Game URL (https://...)" />
+        <button type="button" class="game-go-btn" id="gameGoBtn">GO 🚀</button>
+        <button type="button" class="game-ext-btn" id="gameExtBtn">↗</button>
+      </div>
+      <div class="game-frame-wrap">
+        <div class="game-placeholder" id="gamePlaceholder">
+          <img class="lock-logo" src="https://i.ibb.co/pjtYNv47/16138.jpg" alt="" />
+          <div style="font-size:13px;font-weight:900;color:#fff">FULL SCREEN GAME VIEWER</div>
+          <div style="font-size:11px">উপরে গেমের লিংক দিয়ে GO চাপলে পুরো স্ক্রিনজুড়ে গেম খুলবে।</div>
+        </div>
+        <iframe id="gameIframe" class="game-iframe hidden" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="historyScreen">
+      <div class="history-section">
+        <div class="section-title">📜 HISTORY BOX (30S / 1M)</div>
+        <div class="hist-mode-tabs">
+          <button type="button" class="hist-tab active" id="histTab30">⚡ 30 SECOND</button>
+          <button type="button" class="hist-tab" id="histTab60">⏱️ 1 MINUTE</button>
+        </div>
+        <div class="hist-stats">
+          <div class="h-stat"><b id="hsTot">0</b><span>TOTAL</span></div>
+          <div class="h-stat win"><b id="hsWin">0</b><span>WIN</span></div>
+          <div class="h-stat loss"><b id="hsLoss">0</b><span>LOSS</span></div>
+          <div class="h-stat jack"><b id="hsJack">0</b><span>9X JACK</span></div>
+        </div>
+        <div class="orders-list" id="ordersList"><div class="empty-state">No records yet</div></div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="statsScreen">
+      <div class="section-title">📊 ANALYTICS</div>
+      <div class="winrate-card">
+        <div class="winrate-top"><span>WIN RATE</span><b id="stWinRate">0%</b></div>
+        <div class="winrate-track"><div class="winrate-fill" id="stWinRateBar"></div></div>
+      </div>
+      <div class="stats-grid" style="margin-top:10px">
+        <div class="stat-card"><span>TOTAL</span><b id="stTotal">0</b></div>
+        <div class="stat-card"><span>WINS</span><b id="stWins">0</b></div>
+        <div class="stat-card"><span>LOSSES</span><b id="stLosses">0</b></div>
+        <div class="stat-card"><span>9X HITS</span><b id="stJackpots">0</b></div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="predictScreen">
+      <div class="section-title">🔮 TARGET SIDE OVERRIDE</div>
+      <div class="pred-card">
+        <div class="size-row">
+          <button type="button" class="size-btn active" id="bigBtn">🔴 BIG</button>
+          <button type="button" class="size-btn" id="smallBtn">🟡 SMALL</button>
+        </div>
+        <button type="button" class="predict-btn" id="predictBtn">⚡ APPLY OVERRIDE</button>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="profileScreen">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <img src="https://i.ibb.co/pjtYNv47/16138.jpg" alt="" />
+        </div>
+        <div>
+          <div class="profile-name" id="profNameEl">𝘼𝙐𝙍𝙄𝙓 𝙇𝙀𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝙃𝘼𝘾𝙆</div>
+          <div class="profile-tag">VIP Telegram Verified</div>
+        </div>
+      </div>
+      <div class="profile-stats" style="margin-top:10px">
+        <div class="profile-stat"><b id="prTotal">0</b><span>TRADES</span></div>
+        <div class="profile-stat"><b id="prWins">0</b><span>WINS</span></div>
+        <div class="profile-stat"><b id="prRate">0%</b><span>WIN RATE</span></div>
+      </div>
+      <div class="about-card" style="margin-top:10px">
+        <b>📢 STATUS:</b> <span id="profileNoticeText">VIP Access Unlocked via Bot.</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-screen="home"><span class="ic">🏠</span><span>HOME</span></div>
+    <div class="nav-item" data-screen="game"><span class="ic">🎮</span><span>GAME</span></div>
+    <div class="nav-item" data-screen="history"><span class="ic">📜</span><span>HISTORY</span></div>
+    <div class="nav-predict" id="navPredictBtn">🔮</div>
+    <div class="nav-item" data-screen="stats"><span class="ic">📊</span><span>STATS</span></div>
+    <div class="nav-item" data-screen="profile"><span class="ic">👤</span><span>PROFILE</span></div>
+  </nav>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+const API_30S = "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json";
+const API_1M  = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
+const BRAND_NAME = "𝘼𝙐𝙍𝙄𝙓 𝙇𝙀𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝙃𝘼𝘾𝙆";
+
+let gameMode = 30;
+let historyViewMode = 30;
+let voiceEnabled = true;
+let manualOverride = null;
+let currentPeriod = "";
+let currentPred = { side: "BIG", num1: 7, num2: 9, color: "GREEN", violetProb: 20, confidence: 91, reason: "Pattern Ready" };
+let tradeLogs = JSON.parse(localStorage.getItem("aurix_local_logs_v1") || "[]");
+let announcedPeriods = new Set();
+
+/* ═══ TELEGRAM WEBAPP INIT & DEVICE FINGERPRINT TRACKING ═══ */
+(function initTelegramAndTrack() {
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+
+  let deviceId = localStorage.getItem("aurix_dev_fp");
+  if (!deviceId) {
+    const raw = [
+      navigator.platform,
+      screen.width + "x" + screen.height,
+      navigator.hardwareConcurrency || "0",
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      Math.random().toString(36).substring(2, 8)
+    ].join("|");
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    deviceId = "DEV-" + Math.abs(hash).toString(16).toUpperCase();
+    localStorage.setItem("aurix_dev_fp", deviceId);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const uid = params.get("uid") || (window.Telegram?.WebApp?.initDataUnsafe?.user?.id || "");
+
+  if (uid) {
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: String(uid), device_id: deviceId })
+    }).catch(() => {});
+  }
+})();
+
+function showToast(msg) {
+  const el = document.getElementById("toastEl");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+function speakAlert(text) {
+  if (!voiceEnabled) return;
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+
+document.getElementById("navVoiceBtn").addEventListener("click", function() {
+  voiceEnabled = !voiceEnabled;
+  this.classList.toggle("on", voiceEnabled);
+  this.textContent = voiceEnabled ? "🔊" : "🔇";
+  showToast(voiceEnabled ? "🔊 Voice Alert ON" : "🔇 Voice Alert OFF");
+});
+
+function launchConfetti() {
+  const layer = document.getElementById("confettiLayer");
+  layer.innerHTML = "";
+  layer.classList.remove("hidden");
+  const colors = ["#f43f5e", "#fbbf24", "#22c55e", "#38bdf8", "#f472b6", "#a855f7"];
+  for (let i = 0; i < 44; i++) {
+    const p = document.createElement("div");
+    p.className = "conf-piece";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+    p.style.animationDelay = (Math.random() * 0.35) + "s";
+    layer.appendChild(p);
+  }
+  setTimeout(() => layer.classList.add("hidden"), 3200);
+}
+
+function showResultPopup(status, period, actualNum, predSide) {
+  const overlay = document.getElementById("resultOverlay");
+  const card = document.getElementById("resultCard");
+  const badge = document.getElementById("resBadge");
+  const icon = document.getElementById("resIcon");
+  const title = document.getElementById("resTitle");
+  const sub = document.getElementById("resSub");
+  const meta = document.getElementById("resMeta");
+
+  card.classList.remove("win", "jack", "loss");
+
+  if (status === "JACKPOT") {
+    card.classList.add("jack");
+    badge.textContent = "9X NUMBER JACKPOT";
+    icon.textContent = "👑";
+    title.textContent = "JACKPOT HIT!";
+    sub.textContent = `Target number ${actualNum} matched live draw!`;
+    launchConfetti();
+    speakAlert("Jackpot hit!");
+  } else if (status === "WIN") {
+    card.classList.add("win");
+    badge.textContent = "SIGNAL SETTLED · WIN";
+    icon.textContent = "🎉";
+    title.textContent = "SIGNAL WON!";
+    sub.textContent = `${predSide} won against draw ${actualNum}.`;
+    launchConfetti();
+    speakAlert("Signal won!");
+  } else {
+    card.classList.add("loss");
+    badge.textContent = "SIGNAL SETTLED · LOSS";
+    icon.textContent = "❌";
+    title.textContent = "SIGNAL MISSED!";
+    sub.textContent = `Predicted ${predSide}, draw came ${actualNum} (${actualNum >= 5 ? "BIG" : "SMALL"}).`;
+    speakAlert("Signal missed.");
+  }
+
+  meta.textContent = `Period: ${period} · Actual: ${actualNum} (${actualNum >= 5 ? "BIG" : "SMALL"})`;
+  overlay.classList.remove("hidden");
+
+  clearTimeout(window._resTimer);
+  window._resTimer = setTimeout(() => overlay.classList.add("hidden"), 3600);
+}
+
+document.getElementById("resCloseBtn").addEventListener("click", () => {
+  document.getElementById("resultOverlay").classList.add("hidden");
+});
+
+function switchScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  document.getElementById(name + "Screen").classList.remove("hidden");
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.screen === name));
+  if (name === "history") setHistoryTab(gameMode);
+  if (name === "stats" || name === "profile") updateStatsUI();
+}
+document.querySelectorAll(".nav-item").forEach(item => item.addEventListener("click", () => switchScreen(item.dataset.screen)));
+document.getElementById("navPredictBtn").addEventListener("click", () => switchScreen("predict"));
+
+function setGameMode(sec) {
+  gameMode = sec;
+  historyViewMode = sec;
+  manualOverride = null;
+  document.getElementById("mode30Btn").classList.toggle("active", sec === 30);
+  document.getElementById("mode60Btn").classList.toggle("active", sec === 60);
+  document.getElementById("periodModeLabel").textContent = sec === 30 ? "📅 LIVE PERIOD · 30 SEC" : "📅 LIVE PERIOD · 1 MIN";
+  document.getElementById("signalModeChip").textContent = sec === 30 ? "30S ACTIVE" : "1M ACTIVE";
+  setHistoryTab(sec);
+  fetchLiveHistory();
+}
+document.getElementById("mode30Btn").addEventListener("click", () => setGameMode(30));
+document.getElementById("mode60Btn").addEventListener("click", () => setGameMode(60));
+
+function setHistoryTab(sec) {
+  historyViewMode = sec;
+  document.getElementById("histTab30").classList.toggle("active", sec === 30);
+  document.getElementById("histTab60").classList.toggle("active", sec === 60);
+  renderHistoryByMode(sec);
+}
+document.getElementById("histTab30").addEventListener("click", () => setHistoryTab(30));
+document.getElementById("histTab60").addEventListener("click", () => setHistoryTab(60));
+
+function openGame() {
+  let u = document.getElementById("gameUrlInput").value.trim();
+  if (!u) return showToast("⚠️ গেমের URL লিখো!");
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  document.getElementById("gameUrlInput").value = u;
+  document.getElementById("gamePlaceholder").classList.add("hidden");
+  const frame = document.getElementById("gameIframe");
+  frame.classList.remove("hidden");
+  frame.src = u;
+}
+document.getElementById("gameGoBtn").addEventListener("click", openGame);
+document.getElementById("gameUrlInput").addEventListener("keydown", e => { if (e.key === "Enter") openGame(); });
+document.getElementById("gameExtBtn").addEventListener("click", () => {
+  let u = document.getElementById("gameUrlInput").value.trim();
+  if (!u) return;
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  window.open(u, "_blank");
+});
+
+function computePrediction(list) {
+  const nums = (list || []).map(x => parseInt(x.number, 10)).filter(n => !isNaN(n));
+  const sides = nums.map(n => (n >= 5 ? "BIG" : "SMALL"));
+
+  let side = "BIG";
+  let confidence = 86;
+  let reason = "Balanced Market Trend";
+
+  if (sides.length >= 4) {
+    let streak = 1;
+    for (let i = 1; i < sides.length; i++) {
+      if (sides[i] === sides[0]) streak++;
+      else break;
+    }
+
+    const isZigZag =
+      sides[0] !== sides[1] &&
+      sides[1] !== sides[2] &&
+      sides[2] !== sides[3];
+
+    const isDoublePair =
+      sides[0] === sides[1] &&
+      sides[2] === sides[3] &&
+      sides[0] !== sides[2];
+
+    if (streak >= 4) {
+      side = sides[0] === "BIG" ? "SMALL" : "BIG";
+      confidence = 92;
+      reason = `${streak}x ${sides[0]} Streak Break Pattern`;
+    } else if (streak === 2 || streak === 3) {
+      side = sides[0];
+      confidence = 90;
+      reason = `${streak}x ${sides[0]} Trend Continuation`;
+    } else if (isZigZag) {
+      side = sides[0] === "BIG" ? "SMALL" : "BIG";
+      confidence = 91;
+      reason = "Zig-Zag Alternating Pattern (B-S-B-S)";
+    } else if (isDoublePair) {
+      side = sides[0] === "BIG" ? "SMALL" : "BIG";
+      confidence = 89;
+      reason = "Double-Pair Cycle Pattern";
+    } else {
+      const last10 = sides.slice(0, 10);
+      const bCount = last10.filter(s => s === "BIG").length;
+      side = bCount < 5 ? "BIG" : "SMALL";
+      confidence = 87;
+      reason = `Last-10 Imbalance (${bCount}B / ${10 - bCount}S)`;
+    }
+  }
+
+  if (manualOverride) {
+    side = manualOverride;
+    confidence = 95;
+    reason = "Manual Target Override Active";
+  }
+
+  const pool = side === "BIG" ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+  const recent20 = nums.slice(0, 20);
+  const scored = pool.map(num => {
+    const hits = recent20.filter(x => x === num).length;
+    const lastIdx = recent20.indexOf(num);
+    const dueBonus = lastIdx === -1 ? 4 : Math.min(3, lastIdx * 0.25);
+    return { num, score: hits * 1.4 + dueBonus };
+  }).sort((a, b) => b.score - a.score);
+
+  const n1 = scored[0].num;
+  const n2 = scored[1].num;
+  const color = side === "BIG" ? "GREEN" : "RED";
+  const violetProb = (n1 === 0 || n1 === 5 || n2 === 0 || n2 === 5) ? 35 : 18;
+
+  document.getElementById("streakBadge").textContent = reason.split(" ")[0] + " LOCK";
+  return { side, num1: n1, num2: n2, color, violetProb, confidence, reason };
+}
+
+async function fetchLiveHistory() {
+  const url = (gameMode === 30 ? API_30S : API_1M) + "?ts=" + Date.now();
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    const j = await r.json();
+    const list = j?.data?.list || j?.list || [];
+    if (list.length > 0) {
+      document.getElementById("apiStatus").textContent = `● ${gameMode}S PATTERN LIVE`;
+      document.getElementById("apiStatus").className = "api-status ok";
+      renderBalls(list.slice(0, 12));
+
+      const latestIssue = String(list[0].issueNumber || list[0].period);
+      const nextP = (BigInt(latestIssue) + 1n).toString();
+      settleTrades(list);
+
+      if (nextP !== currentPeriod) {
+        currentPeriod = nextP;
+        currentPred = computePrediction(list);
+        renderSignalUI();
+        saveTradeLog(nextP, gameMode, currentPred);
+      } else {
+        currentPred = computePrediction(list);
+        renderSignalUI();
+      }
+    }
+  } catch (e) {
+    document.getElementById("apiStatus").textContent = "● TIMER SYNC";
+    document.getElementById("apiStatus").className = "api-status demo";
+  }
+}
+
+function renderBalls(recent) {
+  document.getElementById("ballsRow").innerHTML = recent.map(d => {
+    const n = parseInt(d.number, 10);
+    return `<div class="d-ball ${n >= 5 ? 'd-b' : 'd-s'}" title="${n >= 5 ? 'BIG' : 'SMALL'}">${n}</div>`;
+  }).join("");
+}
+
+function renderSignalUI() {
+  document.getElementById("periodNumber").textContent = currentPeriod || "—";
+  const pEl = document.getElementById("predResult");
+  pEl.textContent = currentPred.side;
+  pEl.className = "pred-result " + (currentPred.side === "BIG" ? "r-big" : "r-small");
+  document.getElementById("num1Ball").textContent = currentPred.num1;
+  document.getElementById("num2Ball").textContent = currentPred.num2;
+  const cEl = document.getElementById("colorPredVal");
+  cEl.textContent = currentPred.color;
+  cEl.className = "cpc-val " + (currentPred.color === "RED" ? "red" : "");
+  document.getElementById("violetProbVal").textContent = `🟣 VIOLET: ${currentPred.violetProb}%`;
+  document.getElementById("confidencePct").textContent = currentPred.confidence + "%";
+  document.getElementById("confidenceFill").style.width = currentPred.confidence + "%";
+  document.getElementById("aiInfoText").textContent = `🧠 ${currentPred.reason} → ${currentPred.side} (${currentPred.num1}, ${currentPred.num2})`;
+}
+
+function saveTradeLog(period, mode, pred) {
+  if (!tradeLogs.some(t => t.period === period && t.mode === mode)) {
+    tradeLogs.unshift({ period, mode, side: pred.side, num1: pred.num1, num2: pred.num2, color: pred.color, status: "PENDING", actual: null });
+    if (tradeLogs.length > 120) tradeLogs.pop();
+    localStorage.setItem("aurix_local_logs_v1", JSON.stringify(tradeLogs));
+    renderHistoryByMode(historyViewMode);
+  }
+}
+
+function settleTrades(list) {
+  let changed = false;
+  let popupTarget = null;
+
+  tradeLogs.forEach(t => {
+    if (t.status === "PENDING" && t.mode === gameMode) {
+      const m = list.find(x => String(x.issueNumber || x.period) === t.period);
+      if (m) {
+        const act = parseInt(m.number, 10);
+        t.actual = act;
+        if (act === t.num1 || act === t.num2) t.status = "JACKPOT";
+        else if ((act >= 5 ? "BIG" : "SMALL") === t.side) t.status = "WIN";
+        else t.status = "LOSS";
+        changed = true;
+
+        const key = `${t.mode}_${t.period}`;
+        if (!announcedPeriods.has(key)) {
+          announcedPeriods.add(key);
+          popupTarget = { status: t.status, period: t.period, actual: act, side: t.side };
+        }
+      }
+    }
+  });
+
+  if (changed) {
+    localStorage.setItem("aurix_local_logs_v1", JSON.stringify(tradeLogs));
+    renderHistoryByMode(historyViewMode);
+    updateStatsUI();
+    if (popupTarget) {
+      showResultPopup(popupTarget.status, popupTarget.period, popupTarget.actual, popupTarget.side);
+    }
+  }
+}
+
+function renderHistoryByMode(sec) {
+  const filtered = tradeLogs.filter(t => t.mode === sec);
+  document.getElementById("hsTot").textContent = filtered.length;
+  document.getElementById("hsWin").textContent = filtered.filter(t => t.status === "WIN" || t.status === "JACKPOT").length;
+  document.getElementById("hsLoss").textContent = filtered.filter(t => t.status === "LOSS").length;
+  document.getElementById("hsJack").textContent = filtered.filter(t => t.status === "JACKPOT").length;
+
+  const box = document.getElementById("ordersList");
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty-state">No ${sec}S records yet</div>`;
+    return;
+  }
+  box.innerHTML = filtered.map(t => {
+    const cls = t.status === "JACKPOT" ? "j" : t.status === "WIN" ? "w" : t.status === "LOSS" ? "l" : "";
+    const bCls = t.status === "JACKPOT" ? "ost-jack" : t.status === "WIN" ? "ost-win" : t.status === "LOSS" ? "ost-loss" : "ost-pend";
+    return `<div class="order-row ${cls}">
+      <div class="ord-top"><span class="ord-period">${t.period}</span><span class="ost ${bCls}">${t.status}</span></div>
+      <div class="ord-mid"><span class="${t.side==='BIG'?'htd-big':'htd-small'}">${t.side}</span><span class="htd-tag">N1: ${t.num1}</span><span class="htd-tag">N2: ${t.num2}</span></div>
+      <div class="ord-bot"><span>${t.mode}S</span><span>Result: <b>${t.actual !== null ? t.actual : 'Pending'}</b></span></div>
+    </div>`;
+  }).join("");
+}
+
+function updateStatsUI() {
+  const settled = tradeLogs.filter(t => t.status !== "PENDING");
+  const wins = settled.filter(t => t.status === "WIN" || t.status === "JACKPOT").length;
+  const rate = settled.length ? Math.round((wins / settled.length) * 100) : 0;
+  document.getElementById("stWinRate").textContent = rate + "%";
+  document.getElementById("stWinRateBar").style.width = rate + "%";
+  document.getElementById("stTotal").textContent = settled.length;
+  document.getElementById("stWins").textContent = wins;
+  document.getElementById("stLosses").textContent = settled.filter(t => t.status === "LOSS").length;
+  document.getElementById("stJackpots").textContent = settled.filter(t => t.status === "JACKPOT").length;
+  document.getElementById("prTotal").textContent = settled.length;
+  document.getElementById("prWins").textContent = wins;
+  document.getElementById("prRate").textContent = rate + "%";
+}
+
+setInterval(() => {
+  const sec = new Date().getSeconds();
+  const rem = gameMode === 30 ? (30 - (sec % 30)) : (60 - sec);
+  const disp = rem === gameMode ? 0 : rem;
+  document.getElementById("timerVal").textContent = String(disp).padStart(2, "0");
+  if (disp === gameMode - 1 || disp === 0) fetchLiveHistory();
+}, 1000);
+
+document.getElementById("copyPredBtn").addEventListener("click", async () => {
+  const text = `🔥 ${BRAND_NAME} VIP (${gameMode}S)\n📅 Period: ${currentPeriod || "—"}\n🎯 Signal: ${currentPred.side}\n⭐ Numbers: ${currentPred.num1}, ${currentPred.num2}\n🎨 Color: ${currentPred.color}`;
+  const ok = await copyTextSafe(text);
+  const prevBox = document.getElementById("copiedPreviewBox");
+  prevBox.textContent = (ok ? "✅ COPIED:\n" : "📋 READY:\n") + text;
+  prevBox.classList.remove("hidden");
+  showToast(ok ? "✅ Signal Copied!" : "📋 Signal Ready Below!");
+});
+
+document.getElementById("copyPeriodBtn").addEventListener("click", async () => {
+  const ok = await copyTextSafe(currentPeriod || "—");
+  showToast(ok ? "📋 Period Copied!" : "📋 Period: " + (currentPeriod || "—"));
+});
+
+let pickSide = "BIG";
+document.getElementById("bigBtn").addEventListener("click", function() { pickSide = "BIG"; this.classList.add("active"); document.getElementById("smallBtn").classList.remove("active"); });
+document.getElementById("smallBtn").addEventListener("click", function() { pickSide = "SMALL"; this.classList.add("active"); document.getElementById("bigBtn").classList.remove("active"); });
+document.getElementById("predictBtn").addEventListener("click", () => {
+  manualOverride = pickSide;
+  currentPred.side = pickSide;
+  currentPred.confidence = 95;
+  currentPred.reason = "Manual Target Override Active";
+  renderSignalUI();
+  showToast("⚡ Locked: " + pickSide);
+  switchScreen("home");
+});
+
+// অ্যাপ লোড হওয়ার সাথে সাথেই লাইভ ডাটা ফেচ শুরু হবে
+fetchLiveHistory();
+</script>
+</body>
+</html>
